@@ -13,9 +13,9 @@ CODEOWNERS = ["@youkorr"]
 DEPENDENCIES = ["esp32", "lvgl", "psram"]
 DOMAIN = "lvgl_ortho"
 
-# Pin the standalone candidate containing the allocation/worker/DMA fixes
-# from the original draft; do not silently use the older registry package.
-ORTHO_REVISION = "2cb7e3e77adb73c527850e142fd218a1625eb6b6"
+# Pin the unpublished v0.3 release candidate. This branch is for validation
+# only; retain the existing PR pin until the candidate passes its checks.
+ORTHO_REVISION = "06904f70d400f4e1037a618e3f484ee1aca9c267"
 
 lvgl_ortho_ns = cg.esphome_ns.namespace("lvgl_ortho")
 LvglOrtho = lvgl_ortho_ns.class_("LvglOrtho", cg.Component)
