@@ -4,7 +4,7 @@ import pkgutil
 
 from esphome import pins
 import esphome.codegen as cg
-from esphome.components import display
+from esphome.components import display, esp32
 from esphome.components.const import (
     BYTE_ORDER_BIG,
     BYTE_ORDER_LITTLE,
@@ -15,7 +15,6 @@ from esphome.components.display import CONF_SHOW_TEST_CARD
 from esphome.components.esp32 import (
     VARIANT_ESP32P4,
     add_idf_sdkconfig_option,
-    execute_from_psram,
     only_on_variant,
 )
 from esphome.components.mipi import (
@@ -203,7 +202,10 @@ FINAL_VALIDATE_SCHEMA = _final_validate
 async def to_code(config: ConfigType) -> None:
     # While flash is written (NVS, OTA) the cache is off; a DSI interrupt that waits for it makes the
     # panel miss a frame, seen as a white flash. Code run from PSRAM does not wait for the flash.
-    if not execute_from_psram():
+    # Compatibility for external-component testing on older ESPHome dev builds.
+    # Without the newer query helper, conservatively retain cache-safe DSI IRQs.
+    query_xip = getattr(esp32, "execute_from_psram", None)
+    if query_xip is None or not query_xip():
         add_idf_sdkconfig_option("CONFIG_LCD_DSI_ISR_CACHE_SAFE", True)
 
     model = MODELS[config[CONF_MODEL].upper()]
